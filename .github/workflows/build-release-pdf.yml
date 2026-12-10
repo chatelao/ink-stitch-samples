@@ -1,0 +1,224 @@
+name: Build, Validate & Release Ink/Stitch PDF
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      render_engine:
+        description: "3D Stitch rendering engine (auto tries native Ink/Stitch first)"
+        required: true
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - native
+          - procedural
+      create_release:
+        description: "Publish PDF as a GitHub Release asset"
+        required: false
+        default: false
+        type: boolean
+      release_tag:
+        description: "Release tag (required if create_release=true, e.g. v1.0.0)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build-and-validate:
+    name: Render 18 Examples, Build & Visually Validate PDF
+    runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      should_release: ${{ steps.meta.outputs.should_release }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${{ inputs.create_release }}" == "true" ]]; then
+            TAG="${{ inputs.release_tag }}"
+            if [[ -z "${TAG}" ]]; then
+              echo "::error::release_tag must be provided when create_release=true"
+              exit 1
+            fi
+            echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release_tag=ci-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install system PDF, Poppler, Font & WeasyPrint dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            poppler-utils \
+            libpango-1.0-0 \
+            libpangoft2-1.0-0 \
+            libharfbuzz0b \
+            libcairo2 \
+            libgdk-pixbuf-2.0-0 \
+            libffi-dev \
+            shared-mime-info \
+            fonts-dejavu-core \
+            fonts-liberation \
+            inkscape \
+            xvfb
+
+      - name: Install Ink/Stitch Linux release (optional in auto mode, required in native mode)
+        shell: bash
+        env:
+          RENDER_ENGINE: ${{ inputs.render_engine || 'auto' }}
+          INKSTITCH_VERSION: "v3.1.0"
+        run: |
+          set -euo pipefail
+          if [[ "${RENDER_ENGINE}" == "procedural" ]]; then
+            echo "Skipping Ink/Stitch installation (procedural mode selected)."
+            exit 0
+          fi
+          DEB_URL="https://github.com/inkstitch/inkstitch/releases/download/${INKSTITCH_VERSION}/inkstitch-${INKSTITCH_VERSION}-linux.deb"
+          echo "Attempting to install Ink/Stitch from ${DEB_URL}..."
+          if curl -fsSL -o /tmp/inkstitch.deb "${DEB_URL}"; then
+            sudo apt-get install -y /tmp/inkstitch.deb || true
+          else
+            echo "::warning::Could not download ${DEB_URL}."
+            if [[ "${RENDER_ENGINE}" == "native" ]]; then
+              echo "::error::Native Ink/Stitch mode requested, aborting."
+              exit 1
+            fi
+          fi
+
+      - name: Install Python dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Render all 18 SVG examples into 9 3D comparison cards
+        shell: bash
+        env:
+          RENDER_ENGINE: ${{ inputs.render_engine || 'auto' }}
+        run: |
+          set -euo pipefail
+          xvfb-run -a python scripts/render_stitches.py --mode "${RENDER_ENGINE}"
+
+      - name: Build self-contained PDF reference
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          python scripts/build_pdf.py \
+            --version "${RELEASE_VERSION}" \
+            --output "dist/inkstitch_sticharten_referenz.pdf"
+
+      - name: Run closed-loop binary, Poppler & visual CV validation gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/validate_pdf.py \
+            --pdf "dist/inkstitch_sticharten_referenz.pdf" \
+            --proof "dist/visual_verification_sheet.png"
+
+      - name: Bundle compiled .dst stitch files (if native Ink/Stitch ran)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if compgen -G "build/dst/*.dst" > /dev/null; then
+            zip -j "dist/inkstitch_examples_dst.zip" build/dst/*.dst
+            sha256sum "dist/inkstitch_examples_dst.zip" >> "dist/SHA256SUMS.txt"
+          fi
+          cp "build/render_manifest.json" "dist/render_manifest.json"
+
+      - name: Upload verified PDF and visual verification proof as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: inkstitch-pdf-release-bundle
+          path: |
+            dist/inkstitch_sticharten_referenz.pdf
+            dist/visual_verification_sheet.png
+            dist/SHA256SUMS.txt
+            dist/render_manifest.json
+            dist/inkstitch_examples_dst.zip
+          if-no-files-found: warn
+          retention-days: 30
+
+  publish-release:
+    name: Publish Verified PDF as GitHub Release Asset
+    runs-on: ubuntu-latest
+    needs: build-and-validate
+    if: needs.build-and-validate.outputs.should_release == 'true'
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download verified release bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: inkstitch-pdf-release-bundle
+          path: dist
+
+      - name: Verify SHA-256 checksums before publishing
+        shell: bash
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Create or update GitHub Release with PDF asset via GitHub CLI
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.build-and-validate.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          ASSETS=(
+            "dist/inkstitch_sticharten_referenz.pdf"
+            "dist/visual_verification_sheet.png"
+            "dist/SHA256SUMS.txt"
+            "dist/render_manifest.json"
+          )
+          if [[ -f "dist/inkstitch_examples_dst.zip" ]]; then
+            ASSETS+=("dist/inkstitch_examples_dst.zip")
+          fi
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ASSETS[@]}" --clobber
+          else
+            gh release create "${TAG}" "${ASSETS[@]}" \
+              --title "Ink/Stitch Sticharten-Referenz ${TAG}" \
+              --notes "Automatisch generierte und visuell verifizierte PDF-Referenz aller 18 Ink/Stitch-Sticharten (9 eingebettete 1400x740 3D-Visualisierungen, Poppler + pdftoppm CV-geprüft)."
+          fi
