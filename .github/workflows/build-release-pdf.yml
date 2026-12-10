@@ -53,19 +53,21 @@ jobs:
       - name: Determine release metadata
         id: meta
         shell: bash
+        env:
+          INPUT_CREATE_RELEASE: ${{ inputs.create_release }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
             echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
             echo "should_release=true" >> "$GITHUB_OUTPUT"
-          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${{ inputs.create_release }}" == "true" ]]; then
-            TAG="${{ inputs.release_tag }}"
-            if [[ -z "${TAG}" ]]; then
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${INPUT_CREATE_RELEASE}" == "true" ]]; then
+            if [[ -z "${INPUT_RELEASE_TAG}" ]]; then
               echo "::error::release_tag must be provided when create_release=true"
               exit 1
             fi
-            echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "release_tag=${INPUT_RELEASE_TAG}" >> "$GITHUB_OUTPUT"
             echo "should_release=true" >> "$GITHUB_OUTPUT"
           else
             echo "release_tag=ci-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
@@ -77,27 +79,34 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            .github/workflows/build-release-pdf.yml
 
-      - name: Install system PDF, Poppler, Font & WeasyPrint dependencies
+      - name: Cache APT packages & Ink/Stitch .deb installer
+        id: apt_cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /var/cache/apt/archives
+            !/var/cache/apt/archives/lock
+            /tmp/inkstitch-cache
+          key: ${{ runner.os }}-inkstitch-v3.1.0-apt-v1-${{ hashFiles('requirements.txt', '.github/workflows/build-release-pdf.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-inkstitch-v3.1.0-apt-v1-
+            ${{ runner.os }}-inkstitch-
+
+      - name: Install system PDF, Poppler, Font & WeasyPrint dependencies (cached)
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            poppler-utils \
-            libpango-1.0-0 \
-            libpangoft2-1.0-0 \
-            libharfbuzz0b \
-            libcairo2 \
-            libgdk-pixbuf-2.0-0 \
-            libffi-dev \
-            shared-mime-info \
-            fonts-dejavu-core \
-            fonts-liberation \
-            inkscape \
-            xvfb
+          mkdir -p /var/cache/apt/archives/partial
+          if ! sudo dpkg --get-selections poppler-utils libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libcairo2 libgdk-pixbuf-2.0-0 libffi-dev shared-mime-info fonts-dejavu-core fonts-liberation inkscape xvfb 2>/dev/null | grep -q install; then
+            sudo apt-get update
+          fi
+          sudo apt-get install -y --no-install-recommends             poppler-utils             libpango-1.0-0             libpangoft2-1.0-0             libharfbuzz0b             libcairo2             libgdk-pixbuf-2.0-0             libffi-dev             shared-mime-info             fonts-dejavu-core             fonts-liberation             inkscape             xvfb
 
-      - name: Install Ink/Stitch Linux release (optional in auto mode, required in native mode)
+      - name: Install Ink/Stitch Linux release (cached when available)
         shell: bash
         env:
           RENDER_ENGINE: ${{ inputs.render_engine || 'auto' }}
@@ -108,24 +117,34 @@ jobs:
             echo "Skipping Ink/Stitch installation (procedural mode selected)."
             exit 0
           fi
+          mkdir -p /tmp/inkstitch-cache
+          CACHED_DEB="/tmp/inkstitch-cache/inkstitch-${INKSTITCH_VERSION}-linux.deb"
           DEB_URL="https://github.com/inkstitch/inkstitch/releases/download/${INKSTITCH_VERSION}/inkstitch-${INKSTITCH_VERSION}-linux.deb"
-          echo "Attempting to install Ink/Stitch from ${DEB_URL}..."
-          if curl -fsSL -o /tmp/inkstitch.deb "${DEB_URL}"; then
-            sudo apt-get install -y /tmp/inkstitch.deb || true
-          else
-            echo "::warning::Could not download ${DEB_URL}."
-            if [[ "${RENDER_ENGINE}" == "native" ]]; then
-              echo "::error::Native Ink/Stitch mode requested, aborting."
-              exit 1
+          if [[ ! -s "${CACHED_DEB}" ]]; then
+            echo "Downloading Ink/Stitch from ${DEB_URL}..."
+            if ! curl -fsSL -o "${CACHED_DEB}.tmp" "${DEB_URL}"; then
+              rm -f "${CACHED_DEB}.tmp"
+              echo "::warning::Could not download ${DEB_URL}."
+              if [[ "${RENDER_ENGINE}" == "native" ]]; then
+                echo "::error::Native Ink/Stitch mode requested, aborting."
+                exit 1
+              fi
+              exit 0
             fi
+            mv "${CACHED_DEB}.tmp" "${CACHED_DEB}"
+          else
+            echo "Using cached Ink/Stitch installer: ${CACHED_DEB}"
           fi
+          sudo apt-get install -y "${CACHED_DEB}" || true
 
       - name: Install Python dependencies
         shell: bash
         run: |
           set -euo pipefail
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install --upgrade-strategy only-if-needed -r requirements.txt
+          pip install --force-reinstall --no-deps "pydyf>=0.8.0,<0.11.0"
+          python -c "import pydyf, weasyprint; print('pydyf:', pydyf.__version__, 'weasyprint:', weasyprint.__version__)"
 
       - name: Render all 18 SVG examples into 9 3D comparison cards
         shell: bash
@@ -141,17 +160,13 @@ jobs:
           RELEASE_VERSION: ${{ steps.meta.outputs.release_tag }}
         run: |
           set -euo pipefail
-          python scripts/build_pdf.py \
-            --version "${RELEASE_VERSION}" \
-            --output "dist/inkstitch_sticharten_referenz.pdf"
+          python scripts/build_pdf.py             --version "${RELEASE_VERSION}"             --output "dist/inkstitch_sticharten_referenz.pdf"
 
       - name: Run closed-loop binary, Poppler & visual CV validation gate
         shell: bash
         run: |
           set -euo pipefail
-          python scripts/validate_pdf.py \
-            --pdf "dist/inkstitch_sticharten_referenz.pdf" \
-            --proof "dist/visual_verification_sheet.png"
+          python scripts/validate_pdf.py             --pdf "dist/inkstitch_sticharten_referenz.pdf"             --proof "dist/visual_verification_sheet.png"
 
       - name: Bundle compiled .dst stitch files (if native Ink/Stitch ran)
         shell: bash
@@ -222,3 +237,4 @@ jobs:
               --title "Ink/Stitch Sticharten-Referenz ${TAG}" \
               --notes "Automatisch generierte und visuell verifizierte PDF-Referenz aller 18 Ink/Stitch-Sticharten (9 eingebettete 1400x740 3D-Visualisierungen, Poppler + pdftoppm CV-geprüft)."
           fi
+
