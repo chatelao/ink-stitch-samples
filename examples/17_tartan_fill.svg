@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Tartan-Füllung (Tartan Fill)</title>
+  <rect id="tartan_patch"
+        x="18" y="18" width="64" height="64"
+        style="fill:#991b1b;stroke:none"
+        inkstitch:fill_method="tartan_fill"
+        inkstitch:tartan='{"palette":"#b91c1c/5 #1e3a8a/4 #166534/4 #eab308/1","angle":45}' />
+</svg>

@@ -1,0 +1,275 @@
+{
+  "document": {
+    "title": "Sticharten in der Maschinenstickerei mit Ink/Stitch",
+    "subtitle": "Umsetzung im Inkscape-GUI, effektiver SVG-Code und 3D-Visualisierungen aller 18 Sticharten",
+    "footer": "Maschinenstickerei mit Ink/Stitch – Sticharten-Referenz"
+  },
+  "categories": [
+    {
+      "id": "stroke",
+      "number": 1,
+      "title": "1. Kontur- & Linienstiche (Stroke Stitches)",
+      "lead": "Konturstiche basieren auf offenen oder geschlossenen SVG-Pfaden ohne Flächenfüllung (<code>fill:none</code>) und mit definierter Konturfarbe (<code>stroke:#...</code>). Die Unterscheidung zwischen Geradstich und Zick-Zack-Stich erfolgt klassisch über <code>stroke-dasharray</code> oder explizit über <code>inkstitch:stroke_method</code>.",
+      "cards": [
+        1,
+        2
+      ],
+      "stitches": [
+        {
+          "id": "running_stitch",
+          "de": "Geradstich",
+          "en": "Running Stitch",
+          "desc": "Einfache, fortlaufende Stichlinie für feine Konturen, Details und Laufstiche.",
+          "gui": "Pfad zeichnen, Füllung entfernen, Kontur setzen. Im Dialog <em>Füllung und Kontur → Muster der Kontur</em> eine gestrichelte Linie wählen. In <em>Ink/Stitch → Parameter</em> die Laufstichlänge (z.&nbsp;B. 2,5&nbsp;mm) festlegen.",
+          "svg_file": "examples/01_running_stitch.svg"
+        },
+        {
+          "id": "bean_stitch",
+          "de": "Mehrfachgeradstich",
+          "en": "Bean Stitch",
+          "desc": "Dreifach- oder Mehrfachstich (vor-zurück-vor) für kräftige, plastische Linien.",
+          "gui": "Wie Geradstich anlegen (gestrichelte Kontur). In <em>Ink/Stitch → Parameter → Kontur</em> den Wert <em>Wiederholungen des Bohnenstichs</em> auf 1 (3-fach) oder 2 (5-fach) setzen.",
+          "svg_file": "examples/02_bean_stitch.svg"
+        },
+        {
+          "id": "ripple_stitch",
+          "de": "Ripple-Stich",
+          "en": "Ripple Stitch",
+          "desc": "Konzentrische oder wellenförmige Wiederholung einer Kontur nach innen oder außen.",
+          "gui": "Konturpfad auswählen. In <em>Ink/Stitch → Parameter → Kontur</em> die Methode <em>Ripple-Stich</em> wählen. Linienanzahl, Mindestabstand und optionalen Versatz definieren.",
+          "svg_file": "examples/03_ripple_stitch.svg"
+        },
+        {
+          "id": "zigzag_stitch",
+          "de": "Zick-Zack-Stich",
+          "en": "Zig-Zag Stitch",
+          "desc": "Einfacher Zick-Zack-Stich entlang einer Mittellinie; Breite entspricht der Konturstärke.",
+          "gui": "Pfad zeichnen, durchgezogene Kontur (kein Strichmuster) setzen. Die gewünschte Stichbreite über <em>Konturbreite</em> (z.&nbsp;B. 3&nbsp;mm) einstellen. In <em>Parameter</em> den Zickzack-Abstand festlegen.",
+          "svg_file": "examples/04_zigzag_stitch.svg"
+        },
+        {
+          "id": "manual_stitch",
+          "de": "Manuelle Stichplatzierung",
+          "en": "Manual Stitch",
+          "desc": "Exakt jeder Knoten des Pfades entspricht einem einzelnen Nadeleinstich.",
+          "gui": "Pfad mit exakten Einstich-Knoten zeichnen. In <em>Ink/Stitch → Parameter → Kontur</em> die Option <em>Manuelle Stichplatzierung</em> aktivieren.",
+          "svg_file": "examples/05_manual_stitch.svg"
+        }
+      ]
+    },
+    {
+      "id": "satin",
+      "number": 2,
+      "title": "2. Satinstiche (Satin Stitches)",
+      "lead": "Satinstiche erzeugen dichte, glänzende Fadenbrücken zwischen zwei Führungslinien (Rails). In Ink/Stitch besteht eine Satinsäule aus einem kombinierten Pfad (<code>Strg+K</code>) mit exakt zwei parallelen Schienen sowie optionalen Quersprossen (Rungs), welche die Stichrichtung steuern.",
+      "cards": [
+        3,
+        4
+      ],
+      "stitches": [
+        {
+          "id": "satin_column",
+          "de": "Satinsäule",
+          "en": "Satin Column",
+          "desc": "Klassischer, dichter Satinstich mit variabler Breite und optionalen Unterlegstichen.",
+          "gui": "Zwei Führungslinien (Rails) und Quersprossen (Rungs) zeichnen, mit <em>Pfad → Kombinieren</em> (Strg+K) verbinden (oder über <em>Satin-Werkzeuge → Linie in Satin umwandeln</em>). In <em>Parameter → Satinsäule</em> aktivieren und Zickzack-Abstand (~0,4&nbsp;mm) wählen.",
+          "svg_file": "examples/06_satin_column.svg"
+        },
+        {
+          "id": "e_stitch",
+          "de": "E-Stich",
+          "en": "E-Stitch",
+          "desc": "Kammartiger Zier- und Applikationsstich (auch Decken- oder Festonstich).",
+          "gui": "Satinsäule (2 Schienen + Sprossen) erstellen. In <em>Ink/Stitch → Parameter → Satinsäule</em> unter <em>Satin-Methode</em> den Typ <em>E-Stich</em> auswählen und Stichabstand (z.&nbsp;B. 1,5&nbsp;mm) definieren.",
+          "svg_file": "examples/07_e_stitch.svg"
+        },
+        {
+          "id": "s_stitch",
+          "de": "S-Stich",
+          "en": "S-Stitch",
+          "desc": "Dekorativer, kordelartig geschwungener Satinstich mit S-förmigem Fadenverlauf.",
+          "gui": "Satinsäule anlegen. In <em>Ink/Stitch → Parameter → Satinsäule</em> die Methode <em>S-Stich</em> wählen. Dichte und eventuelle Versatzparameter anpassen.",
+          "svg_file": "examples/08_s_stitch.svg"
+        },
+        {
+          "id": "zigzag_satin",
+          "de": "Zick-Zack-Satin",
+          "en": "Zigzag Satin",
+          "desc": "Offener Zick-Zack-Stich, der der Geometrie einer Satinsäule (inkl. Breitenänderung) folgt.",
+          "gui": "Satinsäule erstellen. In <em>Ink/Stitch → Parameter → Satinsäule</em> die Methode <em>Zickzack</em> wählen und einen größeren Abstand (z.&nbsp;B. 1,2–2,0&nbsp;mm) einstellen.",
+          "svg_file": "examples/09_zigzag_satin.svg"
+        }
+      ]
+    },
+    {
+      "id": "fill",
+      "number": 3,
+      "title": "3. Flächenfüllungen (Fill Stitches)",
+      "lead": "Flächenfüllungen werden auf geschlossene SVG-Formen mit definierter Füllfarbe (<code>fill:#...</code>) und ohne Kontur (<code>stroke:none</code>) angewendet. Über das Attribut <code>inkstitch:fill_method</code> lässt sich der gewünschte Füllalgorithmus gezielt steuern.",
+      "cards": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "stitches": [
+        {
+          "id": "auto_fill",
+          "de": "Tatami-Füllung",
+          "en": "Auto Fill",
+          "desc": "Standard-Flächenfüllung mit automatischer Pfadführung ohne sichtbare Sprungstiche.",
+          "gui": "Geschlossene Form mit Füllfarbe erstellen. In <em>Ink/Stitch → Parameter → Füllstich</em> die Methode <em>Auto-Füllung</em> (Standard) wählen. Winkel, Zeilenabstand (~0,25&nbsp;mm) und Unterlage konfigurieren.",
+          "svg_file": "examples/10_auto_fill.svg"
+        },
+        {
+          "id": "circular_fill",
+          "de": "Spiralfüllung",
+          "en": "Circular Fill",
+          "desc": "Konzentrische, spiralförmige Füllstiche ausgehend von einem definierten Mittelpunkt.",
+          "gui": "Gefüllte Form wählen. In <em>Parameter → Füllstich</em> die Methode <em>Kreisfüllung</em> auswählen. Zeilenabstand und optionalen Zielpunkt (Mittelpunkt) festlegen.",
+          "svg_file": "examples/11_circular_fill.svg"
+        },
+        {
+          "id": "contour_fill",
+          "de": "Konturfüllung",
+          "en": "Contour Fill",
+          "desc": "Fülllinien folgen parallel der äußeren und inneren Kontur der Form.",
+          "gui": "Gefüllte Form wählen. In <em>Parameter → Füllstich</em> die Methode <em>Konturfüllung</em> wählen und den gewünschten Reihenabstand einstellen.",
+          "svg_file": "examples/12_contour_fill.svg"
+        },
+        {
+          "id": "cross_stitch",
+          "de": "Kreuzstich",
+          "en": "Cross Stitch",
+          "desc": "Klassisches Kreuzstich-Raster innerhalb einer beliebigen Vektorfläche.",
+          "gui": "Gefüllte Form wählen. In <em>Parameter → Füllstich</em> die Methode <em>Kreuzstich</em> aktivieren. Rastergröße (<code>pattern_size_mm</code>) und Stichart (einfach/doppelt) einstellen.",
+          "svg_file": "examples/13_cross_stitch.svg"
+        },
+        {
+          "id": "guided_fill",
+          "de": "Kurvenfüllung",
+          "en": "Guided Fill",
+          "desc": "Füllstiche folgen der Krümmung einer separat gezeichneten Führungslinie.",
+          "gui": "Gefüllte Form + offene Führungslinie zeichnen. Führungslinie über <em>Ink/Stitch → Befehle → Befehle an ausgewählte Objekte anhängen → Führungslinie</em> markieren. Beide gruppieren und bei der Fläche <em>Geführte Füllung</em> wählen.",
+          "svg_file": "examples/14_guided_fill.svg"
+        },
+        {
+          "id": "linear_gradient_fill",
+          "de": "Lineare Verlaufsfüllung",
+          "en": "Linear Gradient Fill",
+          "desc": "Weicher Farbverlauf durch abgestufte Stichdichte zweier oder mehrerer Farben.",
+          "gui": "Form mit linearem SVG-Farbverlauf (<code>linearGradient</code>) füllen. In <em>Parameter → Füllstich</em> die Methode <em>Linearer Farbverlauf</em> wählen.",
+          "svg_file": "examples/15_linear_gradient_fill.svg"
+        },
+        {
+          "id": "meander_fill",
+          "de": "Mäanderfüllung",
+          "en": "Meander Fill",
+          "desc": "Dekorative, durchgehende Stippling- oder Quilt-Linie (Mäander-Muster) innerhalb der Fläche.",
+          "gui": "Gefüllte Form auswählen. In <em>Parameter → Füllstich</em> die Methode <em>Mäanderfüllung</em> wählen und das gewünschte Muster sowie die Skalierung einstellen.",
+          "svg_file": "examples/16_meander_fill.svg"
+        },
+        {
+          "id": "tartan_fill",
+          "de": "Tartan-Füllung",
+          "en": "Tartan Fill",
+          "desc": "Mehrfarbiges Schottenkaro-Webmuster direkt aus einer einzelnen Fläche generiert.",
+          "gui": "Gefüllte Form wählen und über <em>Erweiterungen → Ink/Stitch → Werkzeuge: Füllung → Tartan</em> das Karomuster (Streifenbreiten, Farben, Winkel) interaktiv gestalten.",
+          "svg_file": "examples/17_tartan_fill.svg"
+        },
+        {
+          "id": "legacy_fill",
+          "de": "Veraltete Füllung",
+          "en": "Legacy Fill",
+          "desc": "Älterer Füllalgorithmus ohne automatische Pfadführung (erzeugt ggf. Sprungstiche bei konkaven Formen).",
+          "gui": "Gefüllte Form wählen. In <em>Parameter → Füllstich</em> die Methode <em>Veraltete Füllung</em> auswählen. Nur für spezielle Rückwärtskompatibilität empfohlen.",
+          "svg_file": "examples/18_legacy_fill.svg"
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "index": 1,
+      "file": "card_01_running_bean.png",
+      "left": "running_stitch",
+      "right": "bean_stitch",
+      "left_label": "Geradstich (Running Stitch)",
+      "right_label": "Mehrfachgeradstich (Bean Stitch)",
+      "caption": "Abb. 1: 3D-Rendervergleich von Geradstich (Running Stitch) und Mehrfachgeradstich (Bean Stitch)."
+    },
+    {
+      "index": 2,
+      "file": "card_02_ripple_zigzag.png",
+      "left": "ripple_stitch",
+      "right": "zigzag_stitch",
+      "left_label": "Ripple-Stich (Ripple Stitch)",
+      "right_label": "Zick-Zack-Stich (Zig-Zag Stitch)",
+      "caption": "Abb. 2: 3D-Rendervergleich von Ripple-Stich (Ripple Stitch) und Zick-Zack-Stich (Zig-Zag Stitch)."
+    },
+    {
+      "index": 3,
+      "file": "card_03_manual_satin.png",
+      "left": "manual_stitch",
+      "right": "satin_column",
+      "left_label": "Manuelle Stichplatzierung (Manual Stitch)",
+      "right_label": "Satinsäule (Satin Column)",
+      "caption": "Abb. 3: 3D-Rendervergleich von Manueller Stichplatzierung (Manual Stitch) und Satinsäule (Satin Column)."
+    },
+    {
+      "index": 4,
+      "file": "card_04_estitch_sstitch.png",
+      "left": "e_stitch",
+      "right": "s_stitch",
+      "left_label": "E-Stich (E-Stitch)",
+      "right_label": "S-Stich (S-Stitch)",
+      "caption": "Abb. 4: 3D-Rendervergleich von E-Stich (E-Stitch) und S-Stich (S-Stitch)."
+    },
+    {
+      "index": 5,
+      "file": "card_05_zigzagsatin_tatami.png",
+      "left": "zigzag_satin",
+      "right": "auto_fill",
+      "left_label": "Zick-Zack-Satin (Zigzag Satin)",
+      "right_label": "Tatami-Füllung (Auto Fill)",
+      "caption": "Abb. 5: 3D-Rendervergleich von Zick-Zack-Satin (Zigzag Satin) und Tatami-Füllung (Auto Fill)."
+    },
+    {
+      "index": 6,
+      "file": "card_06_circular_contour.png",
+      "left": "circular_fill",
+      "right": "contour_fill",
+      "left_label": "Spiralfüllung (Circular Fill)",
+      "right_label": "Konturfüllung (Contour Fill)",
+      "caption": "Abb. 6: 3D-Rendervergleich von Spiralfüllung (Circular Fill) und Konturfüllung (Contour Fill)."
+    },
+    {
+      "index": 7,
+      "file": "card_07_cross_guided.png",
+      "left": "cross_stitch",
+      "right": "guided_fill",
+      "left_label": "Kreuzstich (Cross Stitch)",
+      "right_label": "Kurvenfüllung (Guided Fill)",
+      "caption": "Abb. 7: 3D-Rendervergleich von Kreuzstich (Cross Stitch) und Kurvenfüllung (Guided Fill)."
+    },
+    {
+      "index": 8,
+      "file": "card_08_gradient_meander.png",
+      "left": "linear_gradient_fill",
+      "right": "meander_fill",
+      "left_label": "Lineare Verlaufsfüllung (Linear Gradient Fill)",
+      "right_label": "Mäanderfüllung (Meander Fill)",
+      "caption": "Abb. 8: 3D-Rendervergleich von Linearer Verlaufsfüllung (Linear Gradient Fill) und Mäanderfüllung (Meander Fill)."
+    },
+    {
+      "index": 9,
+      "file": "card_09_tartan_legacy.png",
+      "left": "tartan_fill",
+      "right": "legacy_fill",
+      "left_label": "Tartan-Füllung (Tartan Fill)",
+      "right_label": "Veraltete Füllung (Legacy Fill)",
+      "caption": "Abb. 9: 3D-Rendervergleich von Tartan-Füllung (Tartan Fill) und Veralteter Füllung (Legacy Fill)."
+    }
+  ]
+}

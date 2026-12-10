@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Ripple-Stich (Ripple Stitch)</title>
+  <path id="ripple_stitch_leaf"
+        d="M 22,78 C 18,45 45,18 80,20 C 82,55 55,82 22,78 Z"
+        style="fill:none;stroke:#047857;stroke-width:0.5;stroke-dasharray:2,1"
+        inkstitch:stroke_method="ripple_stitch"
+        inkstitch:line_count="8"
+        inkstitch:min_line_dist_mm="1.5"
+        inkstitch:running_stitch_length_mm="2.5" />
+</svg>

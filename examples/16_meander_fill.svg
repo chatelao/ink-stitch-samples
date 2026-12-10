@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Mäanderfüllung (Meander Fill)</title>
+  <polygon id="meander_hexagon"
+           points="30,14 70,14 88,50 70,86 30,86 12,50"
+           style="fill:#166534;stroke:none"
+           inkstitch:fill_method="meander_fill"
+           inkstitch:meander_pattern="stippling"
+           inkstitch:meander_scale_percent="100" />
+</svg>

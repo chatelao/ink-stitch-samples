@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Zick-Zack-Stich (Zig-Zag Stitch)</title>
+  <path id="zigzag_stitch_line"
+        d="M 10,50 L 90,50"
+        style="fill:none;stroke:#b91c1c;stroke-width:3;stroke-dasharray:none"
+        inkstitch:stroke_method="zigzag_stitch"
+        inkstitch:zigzag_spacing_mm="1.2" />
+</svg>

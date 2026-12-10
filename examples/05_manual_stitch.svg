@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Manuelle Stichplatzierung (Manual Stitch)</title>
+  <path id="manual_stitch_star"
+        d="M 50,12 L 58,38 L 86,38 L 63,54 L 72,82 L 50,65 L 28,82 L 37,54 L 14,38 L 42,38 Z"
+        style="fill:none;stroke:#6d28d9;stroke-width:0.4"
+        inkstitch:stroke_method="manual_stitch" />
+</svg>

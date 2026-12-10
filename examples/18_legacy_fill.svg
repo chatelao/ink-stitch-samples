@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Veraltete Füllung (Legacy Fill)</title>
+  <path id="legacy_fill_lshape"
+        d="M 18,16 H 44 V 58 H 84 V 84 H 18 Z"
+        style="fill:#475569;stroke:none"
+        inkstitch:fill_method="legacy_fill"
+        inkstitch:row_spacing_mm="0.25" />
+</svg>

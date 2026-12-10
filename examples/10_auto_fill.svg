@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Tatami-Füllung (Auto Fill)</title>
+  <rect id="tatami_auto_fill"
+        x="18" y="18" width="64" height="64" rx="10"
+        style="fill:#1e3a8a;stroke:none"
+        inkstitch:fill_method="auto_fill"
+        inkstitch:angle="45"
+        inkstitch:row_spacing_mm="0.25"
+        inkstitch:staggers="4" />
+</svg>

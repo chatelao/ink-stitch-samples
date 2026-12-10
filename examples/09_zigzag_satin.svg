@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Zick-Zack-Satin (Zigzag Satin)</title>
+  <path id="zigzag_satin_ribbon"
+        d="M 12,72 Q 50,45 88,24 M 18,80 Q 56,55 92,32 M 50,46 L 56,56"
+        style="fill:none;stroke:#c2410c;stroke-width:0.4"
+        inkstitch:satin_column="True"
+        inkstitch:satin_method="zigzag"
+        inkstitch:zigzag_spacing_mm="1.4" />
+</svg>

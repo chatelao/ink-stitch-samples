@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Mehrfachgeradstich (Bean Stitch)</title>
+  <path id="bean_stitch_path"
+        d="M 62,18 C 38,8 22,22 25,38 C 28,52 72,48 75,64 C 78,82 55,92 34,82"
+        style="fill:none;stroke:#1e40af;stroke-width:0.5;stroke-dasharray:2,1"
+        inkstitch:stroke_method="running_stitch"
+        inkstitch:running_stitch_length_mm="2.5"
+        inkstitch:bean_stitch_repeats="1" />
+</svg>

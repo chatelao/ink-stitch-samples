@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>E-Stich (E-Stitch)</title>
+  <path id="e_stitch_border"
+        d="M 10,36 Q 50,52 90,60 M 10,48 Q 50,64 90,72 M 50,48 L 50,66"
+        style="fill:none;stroke:#047857;stroke-width:0.4"
+        inkstitch:satin_column="True"
+        inkstitch:satin_method="e_stitch"
+        inkstitch:zigzag_spacing_mm="1.5" />
+</svg>

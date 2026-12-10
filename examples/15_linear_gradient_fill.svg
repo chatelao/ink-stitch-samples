@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Lineare Verlaufsfüllung (Linear Gradient Fill)</title>
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1d4ed8" />
+      <stop offset="100%" stop-color="#a21caf" />
+    </linearGradient>
+  </defs>
+  <rect id="linear_gradient_patch"
+        x="12" y="25" width="76" height="50"
+        style="fill:url(#grad1);stroke:none"
+        inkstitch:fill_method="linear_gradient_fill"
+        inkstitch:row_spacing_mm="0.25" />
+</svg>

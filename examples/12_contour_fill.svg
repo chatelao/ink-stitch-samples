@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkstitch="http://inkstitch.org/namespace"
+     width="100mm" height="100mm" viewBox="0 0 100 100">
+  <title>Konturfüllung (Contour Fill)</title>
+  <path id="contour_fill_heart"
+        d="M 50,84 C 12,56 12,20 32,20 C 44,20 50,32 50,32 C 50,32 56,20 68,20 C 88,20 88,56 50,84 Z"
+        style="fill:#be123c;stroke:none"
+        inkstitch:fill_method="contour_fill"
+        inkstitch:row_spacing_mm="0.5" />
+</svg>
