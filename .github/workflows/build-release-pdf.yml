@@ -119,10 +119,11 @@ jobs:
       - name: Install Ink/Stitch Linux release (cached when available)
         shell: bash
         env:
-          RENDER_ENGINE: ${{ inputs.render_engine }}
+          RENDER_ENGINE: ${{ inputs.render_engine || 'auto' }}
           INKSTITCH_VERSION: "v3.1.0"
         run: |
           set -euo pipefail
+          RENDER_ENGINE="${RENDER_ENGINE:-auto}"
           if [[ "${RENDER_ENGINE}" == "procedural" ]]; then
             echo "Skipping Ink/Stitch installation (procedural mode selected)."
             exit 0
@@ -165,10 +166,10 @@ jobs:
       - name: Render all 18 SVG examples into 9 3D comparison cards
         shell: bash
         env:
-          RENDER_ENGINE: ${{ inputs.render_engine }}
+          RENDER_ENGINE: ${{ inputs.render_engine || 'auto' }}
         run: |
           set -euo pipefail
-          xvfb-run -a python scripts/render_stitches.py --mode "${RENDER_ENGINE}"
+          xvfb-run -a python scripts/render_stitches.py --mode "${RENDER_ENGINE:-auto}"
 
       - name: Build self-contained PDF reference
         shell: bash
