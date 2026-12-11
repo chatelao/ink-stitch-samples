@@ -100,16 +100,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /var/cache/apt/archives/partial
-          if ! sudo dpkg --get-selections poppler-utils libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libcairo2 libgdk-pixbuf-2.0-0 libffi-dev shared-mime-info fonts-dejavu-core fonts-liberation inkscape xvfb 2>/dev/null | grep -q install; then
-            sudo apt-get update
-          fi
-          sudo apt-get install -y --no-install-recommends             poppler-utils             libpango-1.0-0             libpangoft2-1.0-0             libharfbuzz0b             libcairo2             libgdk-pixbuf-2.0-0             libffi-dev             shared-mime-info             fonts-dejavu-core             fonts-liberation             inkscape             xvfb
+          sudo mkdir -p /var/cache/apt/archives/partial
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            poppler-utils \
+            libpango-1.0-0 \
+            libpangoft2-1.0-0 \
+            libharfbuzz0b \
+            libcairo2 \
+            libgdk-pixbuf-2.0-0 \
+            libffi-dev \
+            shared-mime-info \
+            fonts-dejavu-core \
+            fonts-liberation \
+            inkscape \
+            xvfb
 
       - name: Install Ink/Stitch Linux release (cached when available)
         shell: bash
         env:
-          RENDER_ENGINE: ${{ inputs.render_engine || 'auto' }}
+          RENDER_ENGINE: ${{ inputs.render_engine }}
           INKSTITCH_VERSION: "v3.1.0"
         run: |
           set -euo pipefail
@@ -135,7 +145,13 @@ jobs:
           else
             echo "Using cached Ink/Stitch installer: ${CACHED_DEB}"
           fi
-          sudo apt-get install -y "${CACHED_DEB}" || true
+          if ! sudo apt-get install -y "${CACHED_DEB}"; then
+            echo "::warning::Failed to install ${CACHED_DEB}."
+            if [[ "${RENDER_ENGINE}" == "native" ]]; then
+              echo "::error::Native Ink/Stitch installation failed."
+              exit 1
+            fi
+          fi
 
       - name: Install Python dependencies
         shell: bash
@@ -149,7 +165,7 @@ jobs:
       - name: Render all 18 SVG examples into 9 3D comparison cards
         shell: bash
         env:
-          RENDER_ENGINE: ${{ inputs.render_engine || 'auto' }}
+          RENDER_ENGINE: ${{ inputs.render_engine }}
         run: |
           set -euo pipefail
           xvfb-run -a python scripts/render_stitches.py --mode "${RENDER_ENGINE}"
@@ -160,23 +176,36 @@ jobs:
           RELEASE_VERSION: ${{ steps.meta.outputs.release_tag }}
         run: |
           set -euo pipefail
-          python scripts/build_pdf.py             --version "${RELEASE_VERSION}"             --output "dist/inkstitch_sticharten_referenz.pdf"
+          mkdir -p dist
+          python scripts/build_pdf.py \
+            --version "${RELEASE_VERSION}" \
+            --output "dist/inkstitch_sticharten_referenz.pdf"
 
       - name: Run closed-loop binary, Poppler & visual CV validation gate
         shell: bash
         run: |
           set -euo pipefail
-          python scripts/validate_pdf.py             --pdf "dist/inkstitch_sticharten_referenz.pdf"             --proof "dist/visual_verification_sheet.png"
+          python scripts/validate_pdf.py \
+            --pdf "dist/inkstitch_sticharten_referenz.pdf" \
+            --proof "dist/visual_verification_sheet.png"
 
-      - name: Bundle compiled .dst stitch files (if native Ink/Stitch ran)
+      - name: Bundle compiled .dst stitch files and generate SHA-256 checksums
         shell: bash
         run: |
           set -euo pipefail
+          cp "build/render_manifest.json" "dist/render_manifest.json"
           if compgen -G "build/dst/*.dst" > /dev/null; then
             zip -j "dist/inkstitch_examples_dst.zip" build/dst/*.dst
-            sha256sum "dist/inkstitch_examples_dst.zip" >> "dist/SHA256SUMS.txt"
           fi
-          cp "build/render_manifest.json" "dist/render_manifest.json"
+          (
+            cd dist
+            : > SHA256SUMS.txt
+            for f in inkstitch_sticharten_referenz.pdf visual_verification_sheet.png render_manifest.json inkstitch_examples_dst.zip; do
+              if [[ -f "$f" ]]; then
+                sha256sum "$f" >> SHA256SUMS.txt
+              fi
+            done
+          )
 
       - name: Upload verified PDF and visual verification proof as workflow artifacts
         uses: actions/upload-artifact@v4
@@ -188,7 +217,7 @@ jobs:
             dist/SHA256SUMS.txt
             dist/render_manifest.json
             dist/inkstitch_examples_dst.zip
-          if-no-files-found: warn
+          if-no-files-found: ignore
           retention-days: 30
 
   publish-release:
@@ -217,6 +246,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.build-and-validate.outputs.release_tag }}
         run: |
           set -euo pipefail
@@ -237,4 +267,3 @@ jobs:
               --title "Ink/Stitch Sticharten-Referenz ${TAG}" \
               --notes "Automatisch generierte und visuell verifizierte PDF-Referenz aller 18 Ink/Stitch-Sticharten (9 eingebettete 1400x740 3D-Visualisierungen, Poppler + pdftoppm CV-geprüft)."
           fi
-
